@@ -1,0 +1,9 @@
+{
+	"appId": "com.ucak.chat",
+	"appName": "UcakChat",
+	"webDir": "dist",
+	"packageClassList": [
+		"BluetoothLe",
+		"CDVPlugin"
+	]
+}

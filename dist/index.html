@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bluetooth Testi</title>
+  <style>
+    body { font-family: -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; display: flex; flex-direction: column; height: 100vh; box-sizing: border-box; }
+    h2 { margin: 0 0 12px 0; font-size: 1.1rem; color: #38bdf8; text-align: center; }
+    .controls { display: flex; gap: 8px; margin-bottom: 10px; }
+    button { flex: 1; background: #0284c7; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    button.sec { background: #334155; }
+    #status { font-size: 0.9rem; color: #fbbf24; text-align: center; margin-bottom: 10px; background: #1e293b; padding: 8px; border-radius: 6px; }
+    #chat { flex: 1; background: #1e293b; border-radius: 12px; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .msg { padding: 8px 12px; border-radius: 12px; max-width: 75%; word-wrap: break-word; }
+    .me { background: #0284c7; align-self: flex-end; }
+    .peer { background: #475569; align-self: flex-start; }
+    .input-row { display: flex; gap: 8px; }
+    input { flex: 1; padding: 12px; border-radius: 8px; border: none; background: #1e293b; color: white; }
+  </style>
+</head>
+<body>
+  <h2>✈️ Bilgisayar Bluetooth Test Arayüzü</h2>
+
+  <div class="controls">
+    <button onclick="startHost()">1. Yayın Başlat (Host)</button>
+    <button class="sec" onclick="connectToHost()">2. Cihaz Ara ve Bağlan</button>
+  </div>
+  <div id="status">Durum: Hazır (Chrome veya Edge kullanın)</div>
+
+  <div id="chat"></div>
+
+  <div class="input-row">
+    <input type="text" id="msgInput" placeholder="Mesaj yazın..." onkeypress="if(event.key==='Enter') sendMessage()" />
+    <button style="flex: 0 0 auto;" onclick="sendMessage()">Gönder</button>
+  </div>
+
+  <script>
+    const statusEl = document.getElementById('status');
+    const chatEl = document.getElementById('chat');
+    let connectedDevice = null;
+
+    function appendMessage(text, who) {
+      const div = document.createElement('div');
+      div.className = `msg ${who}`;
+      div.innerText = text;
+      chatEl.appendChild(div);
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    // 1. Bilgisayar tarayıcılarında yayın (Peripheral) kısıtlaması uyarısı
+    function startHost() {
+      statusEl.innerText = 'Uyarı: Web tarayıcıları güvenlik gereği Bluetooth yayını (Host) açamaz. Bu özellik yalnızca APK/IPA derlemesinden sonra telefonda çalışır.';
+    }
+
+    // 2. Bilgisayardan Yakındaki Bluetooth Cihazlarını Tarama (Web Bluetooth API)
+    async function connectToHost() {
+      if (!navigator.bluetooth) {
+        statusEl.innerText = 'Hata: Bu tarayıcı Web Bluetooth desteklemiyor veya sayfa güvenli (localhost/HTTPS) açılmadı.';
+        return;
+      }
+
+      try {
+        statusEl.innerText = 'Durum: Yakındaki Bluetooth cihazları aranıyor...';
+        const device = await navigator.bluetooth.requestDevice({
+          acceptAllDevices: true
+        });
+
+        connectedDevice = device;
+        statusEl.innerText = 'Seçilen Cihaz: ' + (device.name || 'İsimsiz Cihaz') + ' (Bağlantı hazır)';
+        appendMessage('Sistem: ' + (device.name || 'Cihaz') + ' seçildi.', 'peer');
+      } catch (err) {
+        statusEl.innerText = 'İptal edildi veya hata: ' + err.message;
+      }
+    }
+
+    // Mesaj Gönderme Simülasyonu
+    function sendMessage() {
+      const input = document.getElementById('msgInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      appendMessage(text, 'me');
+      input.value = '';
+
+      if (!connectedDevice) {
+        statusEl.innerText = 'Not: Mesaj ekrana yazıldı ancak bağlı bir Bluetooth alıcısı yok.';
+      }
+    }
+  </script>
+</body>
+</html>
